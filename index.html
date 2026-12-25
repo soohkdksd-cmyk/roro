@@ -218,14 +218,14 @@ const SUPABASE_KEY='sb_publishable_7PZS3bkxkjtC4MSvU2Xpiw_oJqW2zYf';
 const apiHeaders={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
 const submitRecord=async rec=>{
   try{
-    const res=await fetch(SUPABASE_URL+'/rest/v1/year_end_records',{method:'POST',headers:{...apiHeaders,'Prefer':'return=minimal'},body:JSON.stringify({picks:rec.picks.map(i=>seatText(i,rec.seats)),best_show:rec.best===undefined?null:shows[rec.best][1],song:rec.song||null,total_cost:rec.picks.reduce((sum,i)=>sum+seatCost(i,rec.seats),0)})});
+    const res=await fetch(SUPABASE_URL+'/rest/v1/year_end_records',{method:'POST',headers:{...apiHeaders,'Prefer':'return=minimal'},body:JSON.stringify({client_token:rec.clientToken,picks:rec.picks.map(i=>seatText(i,rec.seats)),best_show:rec.best===undefined?null:shows[rec.best][1],song:rec.song||null,total_cost:rec.picks.reduce((sum,i)=>sum+seatCost(i,rec.seats),0)})});
     if(!res.ok)console.warn('통계 저장 실패',res.status,await res.text());
   }catch(e){console.warn('통계 저장 실패',e)}
 };
 const cancelRecord=async rec=>{
   if(!rec)return;
-  if(rec.supabaseId){
-    try{await fetch(SUPABASE_URL+'/rest/v1/year_end_records?id=eq.'+encodeURIComponent(rec.supabaseId),{method:'DELETE',headers:apiHeaders})}catch(e){console.warn('제출 취소 실패',e)}
+  if(rec.clientToken){
+    try{const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/cancel_year_end_record',{method:'POST',headers:apiHeaders,body:JSON.stringify({p_token:rec.clientToken})});if(!res.ok)console.warn('제출 취소 실패',res.status,await res.text())}catch(e){console.warn('제출 취소 실패',e)}
   }
   try{localStorage.removeItem(KEY)}catch(e){}
   $('cancelRecord').textContent='제출이 취소됐어요';
@@ -303,6 +303,7 @@ $('next').onclick=()=>{showSongs('');countLyric();go(4)};
 $('done').onclick=()=>{populateBest(load()?.best);go(5)};
 $('finalize').onclick=()=>{
   const rec={
+    clientToken:crypto.randomUUID(),
     best:$('best').value===''?undefined:Number($('best').value),
     nick:$('nick').value.trim(),
     date:new Date().toLocaleDateString('ko-KR'),
