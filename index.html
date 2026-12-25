@@ -81,6 +81,7 @@ h1.tag{display:inline-block;margin:0 0 36px;padding:7px 28px;border:1px solid #f
 #s6 .rank-row:last-child{border-bottom:0}
 #s6 .rank-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #s6 #statsBack{margin-top:8px;background:#222;color:#fff;border:1px solid #fff;font-weight:normal}
+.back{background:#222;color:#fff;border:1px solid #aaa;font-weight:normal;margin-top:8px}
 
 
 .homeTitle{position:absolute;top:18%;left:0;width:100%;z-index:5;color:#fff;text-align:center;font-family:'강원교육모두체','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:clamp(22px,7vw,30px);font-weight:normal;letter-spacing:-.06em;text-shadow:0 2px 4px #000}
@@ -111,12 +112,14 @@ h1.tag{display:inline-block;margin:0 0 36px;padding:7px 28px;border:1px solid #f
     <input type="text" id="nick" maxlength="12" placeholder="아이디 (12자까지)" autocomplete="off" required>
     <button>다음</button>
   </form>
+  <button id="back1" class="back" type="button">뒤로가기</button>
 </section>
 
 <section id="s2" hidden>
   <h1 class="tag">다녀온 공연</h1>
   <div id="list"></div>
   <button id="next" disabled>다음으로..</button>
+  <button id="back2" class="back" type="button">뒤로가기</button>
 </section>
 
 <section id="s4" hidden>
@@ -132,6 +135,7 @@ h1.tag{display:inline-block;margin:0 0 36px;padding:7px 28px;border:1px solid #f
   <p id="count">0 / 60</p>
   </div>
   <button id="done">다음으로..</button>
+  <button id="back4" class="back" type="button">뒤로가기</button>
 </section>
 
 <section id="s5" hidden>
@@ -141,6 +145,7 @@ h1.tag{display:inline-block;margin:0 0 36px;padding:7px 28px;border:1px solid #f
     <select id="best" aria-label="올해 최고의 공연"></select>
   </div>
   <button id="finalize">영수증 보기</button>
+  <button id="back5" class="back" type="button">뒤로가기</button>
 </section>
 
 <section id="s6" hidden>
@@ -168,8 +173,9 @@ h1.tag{display:inline-block;margin:0 0 36px;padding:7px 28px;border:1px solid #f
     <div id="bestBox"><hr><p class="c" id="bestOut" style="margin:0;white-space:pre-line"></p></div>
     <div id="favBox"><hr><p class="c" id="favOut" style="margin:0;white-space:pre-line"></p></div>
     <hr><p class="c">올해도 함께해서 고마워요</p>
-    <div class="bar"></div>
+  <div class="bar"></div>
   </div>
+  <button id="back3" class="back" type="button">뒤로가기</button>
   <button id="again">다시 고르기</button>
   <button id="cancelRecord" type="button">제출 취소</button>
   <button id="toHome">처음으로</button>
@@ -180,7 +186,7 @@ const shows=[
 ['01.31','HANRORO LIVE in TAIPEI'],['03.21','더 글로우 2026',121000],['04월','그린캠프페스티벌',109000],
 ['05.14','숭실대 대동제'],['05.20','고려대 석탑대동제'],['05.21','세종대 축제'],
 ['05.24','서울재즈페스티벌',189000],['07월','사운드베리 페스타'],['08.06','SERIES.L : 한로로 (1일차)'],
-['08.07','SERIES.L : 한로로 (2일차)'],['09월','매들리 매들리'],['09.08','1st Live in Tokyo'],
+['08.07','SERIES.L : 한로로 (2일차)'],['09월','매들리 매들리'],['09.08','1st Live in Tokyo',49200],
 ['10.04','부산국제록페스티벌',120000],['11.21','원더리벳 2026',143000]];
 const seriesSeats=[['R석',160000],['S석',140000],['A석',120000],['시야방해R석',112000],['시야방해S석',98000],['시야방해A석',84000]];
 const madlySeats=[['일반표',119000],['VIP',249000],['VVIP',289000]];
@@ -249,6 +255,10 @@ $('start').onclick=()=>{$('home').hidden=true;go(1)};
 $('statsBtn').onclick=()=>{$('home').hidden=true;go(6);loadStats()};
 $('statsBack').onclick=()=>{go(0);$('home').hidden=false};
 $('f').onsubmit=e=>{e.preventDefault();if($('nick').value.trim())go(2)};
+$('back1').onclick=()=>{go(0);$('home').hidden=false};
+$('back2').onclick=()=>go(1);
+$('back4').onclick=()=>go(2);
+$('back5').onclick=()=>go(4);
 $('list').onchange=()=>$('next').disabled=!picked().length;
 const KEY='hanroro2026';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
@@ -317,6 +327,7 @@ $('saved').onclick=()=>{
   render(r);
 };
 $('again').onclick=()=>go(2);
+$('back3').onclick=()=>go(5);
 $('toHome').onclick=()=>{go(0);$('home').hidden=false};
 $('cancelRecord').onclick=()=>{if(confirm('내 기록 제출을 취소할까요?'))cancelRecord(load())};
 </script>
