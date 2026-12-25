@@ -23,7 +23,7 @@ hr{border:0;border-top:2px dashed #999;margin:14px 0}
 .row{display:flex;justify-content:space-between;gap:12px;margin:6px 0}
 .row span:first-child{white-space:nowrap}
 .row span:last-child{text-align:right}
-.item{margin-bottom:8px}.item label{margin:0}.show-group-title{font-size:1.05rem;text-align:left;margin:22px 0 9px;padding:9px 12px;border-left:4px solid #fff;background:#ffffff18;letter-spacing:-.02em}.show-group-title:first-child{margin-top:4px}.show-price{display:block;margin-top:4px;font-size:.82rem;opacity:.72}
+.item{margin-bottom:8px}.item label{margin:0}.show-group{margin:18px 0 24px;padding:0 10px 12px;border:1px solid #ffffff35;border-radius:18px;background:#ffffff08}.show-group-title{font-size:1.3rem;text-align:left;margin:0 -1px 12px;padding:14px 15px;border-left:6px solid #fff;border-radius:14px 14px 0 0;background:#ffffff20;letter-spacing:-.03em}.show-price{display:block;margin-top:4px;font-size:.82rem;opacity:.72}
 input.fav{margin-top:6px}.fav{margin-bottom:6px}
 .bar{height:44px;margin-top:16px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 7px,#fff 7px 9px)}
 @font-face{font-family:'강원교육모두체';src:url('GangwonEduModu-Light.woff2') format('woff2');font-style:normal;font-weight:300 900;font-display:swap}
@@ -196,22 +196,25 @@ const seatCost=(i,seats={})=>seats[i]?.price??(shows[i][2]||0);
 const seatText=(i,seats={})=>shows[i][1]+(seats[i]?` · ${seats[i].label}`:'');
 const $=id=>document.getElementById(id);
 const go=n=>{[1,2,3,4,5,6].forEach(i=>$('s'+i).hidden=i!==n);scrollTo(0,0)};
-let currentGroup='';
-shows.forEach(([d,t,p=0,group=''],i)=>{
-  if(group!==currentGroup){
-    currentGroup=group;
-    const heading=document.createElement('h2');
-    heading.className='show-group-title';
-    heading.textContent=group;
-    $('list').append(heading);
-  }
-  const el=document.createElement('div');
-  el.className='item';
-  const seatOptions=t.startsWith('SERIES.L')?seriesSeats:(t==='매들리 매들리'?madlySeats:null);
-  const seatHtml=seatOptions?`<select class="seat-select" data-show="${i}" aria-label="${t} 티켓 선택">${seatOptions.map(([name,price])=>`<option value="${price}">${name} · ${price.toLocaleString('ko-KR')}원</option>`).join('')}</select>`:'';
-  const priceText=seatOptions?'':(p?`<small class="show-price">${p.toLocaleString('ko-KR')}원</small>`:'');
-  el.innerHTML=`<label><input type="checkbox" value="${i}"><span>${d} · ${t}${priceText}</span></label>${seatHtml}`;
-  $('list').append(el);
+const groupOrder=['페스티벌','정규공연','게스트·방송'];
+groupOrder.forEach(group=>{
+  const box=document.createElement('div');
+  box.className='show-group';
+  const heading=document.createElement('h2');
+  heading.className='show-group-title';
+  heading.textContent=group;
+  box.append(heading);
+  shows.forEach(([d,t,p=0,itemGroup=''],i)=>{
+    if(itemGroup!==group)return;
+    const el=document.createElement('div');
+    el.className='item';
+    const seatOptions=t.startsWith('SERIES.L')?seriesSeats:(t==='매들리 매들리'?madlySeats:null);
+    const seatHtml=seatOptions?`<select class="seat-select" data-show="${i}" aria-label="${t} 티켓 선택">${seatOptions.map(([name,price])=>`<option value="${price}">${name} · ${price.toLocaleString('ko-KR')}원</option>`).join('')}</select>`:'';
+    const priceText=seatOptions?'':(p?`<small class="show-price">${p.toLocaleString('ko-KR')}원</small>`:'');
+    el.innerHTML=`<label><input type="checkbox" value="${i}"><span>${d} · ${t}${priceText}</span></label>${seatHtml}`;
+    box.append(el);
+  });
+  $('list').append(box);
 });
 const won=n=>n.toLocaleString('ko-KR')+'원';
 const picked=()=>[...document.querySelectorAll('#list input:checked')].map(c=>{
