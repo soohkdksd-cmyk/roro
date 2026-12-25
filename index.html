@@ -82,6 +82,10 @@ h1.tag{display:inline-block;margin:0 0 36px;padding:7px 28px;border:1px solid #f
 #s6 .rank-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #s6 #statsBack{margin-top:8px;background:#222;color:#fff;border:1px solid #fff;font-weight:normal}
 
+
+.homeTitle{position:absolute;top:8%;left:0;width:100%;z-index:5;color:#fff;text-align:center;font-size:clamp(22px,7vw,30px);font-weight:normal;letter-spacing:-.06em;text-shadow:0 2px 4px #000}
+.seat-select{display:none;width:calc(100% - 20px);margin:6px auto 0;padding:10px 12px;border:1px solid #fff;border-radius:10px;background:#111;color:#fff;font:inherit;font-size:15px}
+.item:has(input:checked) .seat-select{display:block}
 /* mobile layout and crisp HTML button labels */
 #home{width:100%;max-width:390px;min-height:0;aspect-ratio:390/844;background-size:390px auto;background-position:top center;background-color:transparent;overflow:visible}
 #home button{font-family:'GangwonEduAll','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-weight:normal;letter-spacing:-.03em;text-shadow:0 1px 2px #000;background:rgba(0,0,0,.82);color:#fff!important;border:1px solid #fff;opacity:1;-webkit-font-smoothing:antialiased}
@@ -95,6 +99,7 @@ h1.tag{display:inline-block;margin:0 0 36px;padding:7px 28px;border:1px solid #f
 </head>
 <body>
 <div id="home">
+  <div class="homeTitle">2026 한로로 연말결산</div>
   <button id="start" style="top:46.09%">시작하기</button>
   <button id="saved" style="top:56.64%">내 기록 다시 보기</button>
   <button id="statsBtn" style="top:67.2%">전체 통계 보기</button>
@@ -177,19 +182,25 @@ const shows=[
 ['05.24','서울재즈페스티벌',189000],['07월','사운드베리 페스타'],['08.06','SERIES.L : 한로로 (1일차)'],
 ['08.07','SERIES.L : 한로로 (2일차)'],['09월','매들리 메들리',119000],['09.08','1st Live in Tokyo'],
 ['10.04','부산국제록페스티벌',120000],['11.21','원더리벳 2026',143000]];
+const seriesSeats=[['R석',160000],['S석',140000],['A석',120000],['시야방해R석',112000],['시야방해S석',98000],['시야방해A석',84000]];
+const seatCost=(i,seats={})=>seats[i]?.price??(shows[i][2]||0);
+const seatText=(i,seats={})=>shows[i][1]+(seats[i]?` · ${seats[i].label}`:'');
 const $=id=>document.getElementById(id);
 const go=n=>{[1,2,3,4,5,6].forEach(i=>$('s'+i).hidden=i!==n);scrollTo(0,0)};
 shows.forEach(([d,t,p=''],i)=>{
   const el=document.createElement('div');
   el.className='item';
-  el.innerHTML=`<label><input type="checkbox" value="${i}"><span>${d} · ${t}</span></label>`;
+  const seatHtml=t.startsWith('SERIES.L')?`<select class="seat-select" data-show="${i}" aria-label="${t} 좌석 선택">${seriesSeats.map(([name,price])=>`<option value="${price}">${name} · ${price.toLocaleString('ko-KR')}원</option>`).join('')}</select>`:'';
+  el.innerHTML=`<label><input type="checkbox" value="${i}"><span>${d} · ${t}</span></label>${seatHtml}`;
   $('list').append(el);
 });
 const won=n=>n.toLocaleString('ko-KR')+'원';
 const picked=()=>[...document.querySelectorAll('#list input:checked')].map(c=>{
-  const [d,t,cost=0]=shows[c.value];
-  return {d,t,cost};
+  const [d,t]=shows[c.value];
+  const select=document.querySelector(`.seat-select[data-show="${c.value}"]`);
+  return {d,t,cost:Number(select?.value)||shows[c.value][2]||0};
 });
+const collectSeats=()=>Object.fromEntries([...document.querySelectorAll('.seat-select')].filter(s=>s.closest('.item').querySelector('input').checked).map(s=>[s.dataset.show,{label:s.selectedOptions[0].textContent.split(' · ')[0],price:Number(s.value)}]));
 const populateBest=best=>{
   const selected=[...document.querySelectorAll('#list input:checked')].map(c=>Number(c.value));
   $('best').replaceChildren(new Option('올해 최고의 공연 고르기',''),...selected.map(i=>new Option(shows[i][0]+' · '+shows[i][1],i)));
@@ -200,7 +211,7 @@ const SUPABASE_KEY='sb_publishable_7PZS3bkxkjtC4MSvU2Xpiw_oJqW2zYf';
 const apiHeaders={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
 const submitRecord=async rec=>{
   try{
-    const res=await fetch(SUPABASE_URL+'/rest/v1/year_end_records',{method:'POST',headers:{...apiHeaders,'Prefer':'return=representation'},body:JSON.stringify({picks:rec.picks.map(i=>shows[i][1]),best_show:rec.best===undefined?null:shows[rec.best][1],song:rec.song||null,total_cost:rec.picks.reduce((sum,i)=>sum+(shows[i][2]||0),0)})});
+    const res=await fetch(SUPABASE_URL+'/rest/v1/year_end_records',{method:'POST',headers:{...apiHeaders,'Prefer':'return=representation'},body:JSON.stringify({picks:rec.picks.map(i=>seatText(i,rec.seats)),best_show:rec.best===undefined?null:shows[rec.best][1],song:rec.song||null,total_cost:rec.picks.reduce((sum,i)=>sum+seatCost(i,rec.seats),0)})});
     if(res.ok){const rows=await res.json();if(rows[0]?.id){rec.supabaseId=rows[0].id;try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(e){}}}
   }catch(e){console.warn('통계 저장 실패',e)}
 };
@@ -240,7 +251,7 @@ $('list').onchange=()=>$('next').disabled=!picked().length;
 const KEY='hanroro2026';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 const render=r=>{
-  const p=r.picks.map(i=>{const [d,t,cost=0]=shows[i];return {d,t,cost}});
+  const p=r.picks.map(i=>{const [d,t]=shows[i];return {d,t:seatText(i,r.seats),cost:seatCost(i,r.seats)}});
   $('who').textContent=r.nick;
   $('today').textContent=r.date;
   $('items').innerHTML=p.map(({d,t,cost})=>`<div class="row"><span>${d}</span><span>${t}${cost?'<br>'+won(cost):''}</span></div>`).join('');
@@ -285,6 +296,7 @@ $('finalize').onclick=()=>{
     nick:$('nick').value.trim(),
     date:new Date().toLocaleDateString('ko-KR'),
     picks:[...document.querySelectorAll('#list input:checked')].map(c=>Number(c.value)),
+    seats:collectSeats(),
     song:$('song').value.trim(),
     lyric:$('lyric').value.trim()
   };
@@ -297,6 +309,7 @@ $('saved').onclick=()=>{
   if(!r){$('saved').textContent='저장된 기록이 없어요';setTimeout(()=>$('saved').textContent='내 기록 다시 보기',1500);return}
   $('nick').value=r.nick;$('song').value=r.song;$('lyric').value=r.lyric;populateBest(r.best);
   document.querySelectorAll('#list input').forEach(c=>c.checked=r.picks.includes(Number(c.value)));
+  document.querySelectorAll('.seat-select').forEach(sel=>{const saved=r.seats?.[sel.dataset.show];if(saved)sel.value=String(saved.price)});
   $('next').disabled=false;
   $('home').hidden=true;
   render(r);
