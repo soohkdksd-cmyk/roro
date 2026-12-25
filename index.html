@@ -180,9 +180,10 @@ const shows=[
 ['01.31','HANRORO LIVE in TAIPEI'],['03.21','더 글로우 2026',121000],['04월','그린캠프페스티벌',109000],
 ['05.14','숭실대 대동제'],['05.20','고려대 석탑대동제'],['05.21','세종대 축제'],
 ['05.24','서울재즈페스티벌',189000],['07월','사운드베리 페스타'],['08.06','SERIES.L : 한로로 (1일차)'],
-['08.07','SERIES.L : 한로로 (2일차)'],['09월','매들리 메들리',119000],['09.08','1st Live in Tokyo'],
+['08.07','SERIES.L : 한로로 (2일차)'],['09월','매들리 매들리'],['09.08','1st Live in Tokyo'],
 ['10.04','부산국제록페스티벌',120000],['11.21','원더리벳 2026',143000]];
 const seriesSeats=[['R석',160000],['S석',140000],['A석',120000],['시야방해R석',112000],['시야방해S석',98000],['시야방해A석',84000]];
+const madlySeats=[['일반표',119000],['VIP',249000],['VVIP',289000]];
 const seatCost=(i,seats={})=>seats[i]?.price??(shows[i][2]||0);
 const seatText=(i,seats={})=>shows[i][1]+(seats[i]?` · ${seats[i].label}`:'');
 const $=id=>document.getElementById(id);
@@ -190,7 +191,8 @@ const go=n=>{[1,2,3,4,5,6].forEach(i=>$('s'+i).hidden=i!==n);scrollTo(0,0)};
 shows.forEach(([d,t,p=''],i)=>{
   const el=document.createElement('div');
   el.className='item';
-  const seatHtml=t.startsWith('SERIES.L')?`<select class="seat-select" data-show="${i}" aria-label="${t} 좌석 선택">${seriesSeats.map(([name,price])=>`<option value="${price}">${name} · ${price.toLocaleString('ko-KR')}원</option>`).join('')}</select>`:'';
+  const seatOptions=t.startsWith('SERIES.L')?seriesSeats:(t==='매들리 매들리'?madlySeats:null);
+  const seatHtml=seatOptions?`<select class="seat-select" data-show="${i}" aria-label="${t} 티켓 선택">${seatOptions.map(([name,price])=>`<option value="${price}">${name} · ${price.toLocaleString('ko-KR')}원</option>`).join('')}</select>`:'';
   el.innerHTML=`<label><input type="checkbox" value="${i}"><span>${d} · ${t}</span></label>${seatHtml}`;
   $('list').append(el);
 });
