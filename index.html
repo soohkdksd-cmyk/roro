@@ -81,7 +81,7 @@ h1.tag{display:inline-block;margin:0 0 36px;padding:7px 28px;border:1px solid #f
 #s6 .rank-row:last-child{border-bottom:0}
 #s6 .rank-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #s6 #statsBack{margin-top:8px;background:#222;color:#fff;border:1px solid #fff;font-weight:normal}
-.back{background:#222;color:#fff;border:1px solid #aaa;font-weight:normal;margin-top:8px}
+.back{display:block;width:72%;margin:8px auto 0;padding:10px 12px;background:#222;color:#fff;border:1px solid #aaa;font-size:14px;font-weight:normal}
 
 
 .homeTitle{position:absolute;top:18%;left:0;width:100%;z-index:5;color:#fff;text-align:center;font-family:'강원교육모두체','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:clamp(22px,7vw,30px);font-weight:normal;letter-spacing:-.06em;text-shadow:0 2px 4px #000}
@@ -175,7 +175,6 @@ h1.tag{display:inline-block;margin:0 0 36px;padding:7px 28px;border:1px solid #f
     <hr><p class="c">올해도 함께해서 고마워요</p>
   <div class="bar"></div>
   </div>
-  <button id="back3" class="back" type="button">뒤로가기</button>
   <button id="again">다시 고르기</button>
   <button id="cancelRecord" type="button">제출 취소</button>
   <button id="toHome">처음으로</button>
@@ -327,7 +326,6 @@ $('saved').onclick=()=>{
   render(r);
 };
 $('again').onclick=()=>go(2);
-$('back3').onclick=()=>go(5);
 $('toHome').onclick=()=>{go(0);$('home').hidden=false};
 $('cancelRecord').onclick=()=>{if(confirm('내 기록 제출을 취소할까요?'))cancelRecord(load())};
 </script>
