@@ -184,14 +184,15 @@ h1.tag{display:inline-block;margin:0 0 36px;padding:7px 28px;border:1px solid #f
 <script>
 const shows=[
 ['01.31','HANRORO LIVE in TAIPEI',0,'정규공연'],['03.21','더 글로우 2026',121000,'정규공연'],['04.03','EBS 스페이스 공감 Homecoming Day',0,'게스트·방송'],['04.19','그린캠프페스티벌',109000,'페스티벌'],
-['04.24','T1 Home Ground 2026',0,'게스트·방송'],['05.07','인천대학교 축제',0,'게스트·방송'],['05.14','숭실대 대동제',0,'게스트·방송'],['05.17','2026 이승윤 콘서트 [밖]',0,'게스트·방송'],
+	['04.24','T1 Home Ground 2026',0,'게스트·방송'],['05.07','인천대학교 축제',0,'게스트·방송'],['05.14','숭실대 대동제',0,'게스트·방송'],['05.17','2026 이승윤 콘서트 [밖]',132000,'게스트·방송'],
 ['05.20','고려대 석탑대동제',0,'게스트·방송'],['05.21','세종대 축제',0,'게스트·방송'],['05.23','연세대 AKARAKA 2026',0,'게스트·방송'],['05.24','서울재즈페스티벌',189000,'페스티벌'],
-['06.20','제35회 서울가요대상',0,'게스트·방송'],['07.19',"SOUNDBERRY FESTA' 26",121000,'페스티벌'],['08.06','SERIES.L : 한로로 (1일차)',0,'정규공연'],
+	['06.20','제35회 서울가요대상',0,'게스트·방송'],['07.19',"SOUNDBERRY FESTA' 26",121000,'페스티벌'],['08.06','SERIES.L : 한로로 (1일차)',0,'정규공연'],
 ['08.07','SERIES.L : 한로로 (2일차)',0,'정규공연'],['08.14','SUMMER SONIC 2026 Tokyo',172200,'페스티벌'],['09.06','매들리 매들리',0,'페스티벌'],['09.08','1st Live in Tokyo',49200,'정규공연'],
 ['09.15','강원대학교 축제',0,'게스트·방송'],['09.17','인하대학교 축제',0,'게스트·방송'],['10.01','계명대학교 축제',0,'게스트·방송'],['10.04','부산국제록페스티벌',121000,'페스티벌'],
 ['11.17','성시경의 고막남친',0,'게스트·방송'],['11.21','원더리벳 2026',143000,'페스티벌']];
-const seriesSeats=[['R석',160000],['S석',140000],['A석',120000],['시야방해R석',112000],['시야방해S석',98000],['시야방해A석',84000]];
-const madlySeats=[['일반표',119000],['VIP',249000],['VVIP',289000]];
+	const seriesSeats=[['R석',160000],['S석',140000],['A석',120000],['시야방해R석',112000],['시야방해S석',98000],['시야방해A석',84000]];
+	const madlySeats=[['일반표',119000],['VIP',249000],['VVIP',289000]];
+	const awardSeats=[['VIP',59000],['S석',29000]];
 const seatCost=(i,seats={})=>seats[i]?.price??(shows[i][2]||0);
 const seatText=(i,seats={})=>shows[i][1]+(seats[i]?` · ${seats[i].label}`:'');
 const $=id=>document.getElementById(id);
@@ -208,7 +209,7 @@ groupOrder.forEach(group=>{
     if(itemGroup!==group)return;
     const el=document.createElement('div');
     el.className='item';
-    const seatOptions=t.startsWith('SERIES.L')?seriesSeats:(t==='매들리 매들리'?madlySeats:null);
+	    const seatOptions=t.startsWith('SERIES.L')?seriesSeats:(t==='매들리 매들리'?madlySeats:(t==='제35회 서울가요대상'?awardSeats:null));
     const seatHtml=seatOptions?`<select class="seat-select" data-show="${i}" aria-label="${t} 티켓 선택">${seatOptions.map(([name,price])=>`<option value="${price}">${name} · ${price.toLocaleString('ko-KR')}원</option>`).join('')}</select>`:'';
     const priceText=seatOptions?'':(p?`<small class="show-price">${p.toLocaleString('ko-KR')}원</small>`:'');
     el.innerHTML=`<label><input type="checkbox" value="${i}"><span>${d} · ${t}${priceText}</span></label>${seatHtml}`;
