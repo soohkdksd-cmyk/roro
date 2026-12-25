@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한로로 2026 연말결산</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1f3a2e;color:#f4f1e8;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}
+main{max-width:420px;margin:auto;padding:48px 20px}
+section{text-align:center}
+[hidden]{display:none!important}
+h1{margin-bottom:12px}
+p{margin-bottom:20px}
+input[type=text],button{width:100%;padding:14px;border:0;border-radius:10px;font:inherit}
+button{margin-top:12px;background:#f2d675;color:#1f3a2e;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+label{display:flex;gap:12px;text-align:left;background:#ffffff14;border-radius:10px;padding:14px;margin-bottom:8px;cursor:pointer}
+label:has(:checked){background:#f4f1e8;color:#1f3a2e}
+#receipt{background:#fff;color:#111;font-family:monospace;padding:28px 20px;text-align:left}
+#receipt h2,.c{text-align:center}
+hr{border:0;border-top:2px dashed #999;margin:14px 0}
+.row{display:flex;justify-content:space-between;gap:12px;margin:6px 0}
+.row span:first-child{white-space:nowrap}
+.row span:last-child{text-align:right}
+.bar{height:44px;margin-top:16px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 7px,#fff 7px 9px)}
+</style>
+</head>
+<body>
+<main>
+<section id="s1">
+  <h1>한로로 2026 결산</h1>
+  <p>닉네임을 입력해 주세요</p>
+  <form id="f">
+    <input type="text" id="nick" maxlength="12" placeholder="닉네임" required>
+    <button>시작하기</button>
+  </form>
+</section>
+
+<section id="s2" hidden>
+  <h1>다녀온 공연</h1>
+  <p>함께한 공연을 모두 골라주세요</p>
+  <div id="list"></div>
+  <button id="next" disabled>다음</button>
+</section>
+
+<section id="s3" hidden>
+  <div id="receipt">
+    <h2>HANRORO 2026</h2>
+    <p class="c">YEAR-END RECEIPT</p>
+    <div class="row"><span>닉네임</span><span id="who"></span></div>
+    <div class="row"><span>발행일</span><span id="today"></span></div>
+    <hr><div id="items"></div><hr>
+    <div class="row"><b>TOTAL</b><b id="total"></b></div>
+    <hr><p class="c">올해도 함께해서 고마워요</p>
+    <div class="bar"></div>
+  </div>
+  <button id="again">다시 고르기</button>
+</section>
+</main>
+<script>
+const shows=[
+['01.31','HANRORO LIVE in TAIPEI'],['03.21','더 글로우 2026'],['04월','그린캠프페스티벌'],
+['05.14','숭실대 대동제'],['05.20','고려대 석탑대동제'],['05.21','세종대 축제'],
+['05.24','서울재즈페스티벌'],['07월','사운드베리 페스타'],['08.06','SERIES.L : 한로로 (1일차)'],
+['08.07','SERIES.L : 한로로 (2일차)'],['09월','매들리 메들리'],['09.08','1st Live in Tokyo'],
+['10.04','부산국제록페스티벌'],['11.21','원더리벳 2026']];
+const $=id=>document.getElementById(id);
+const go=n=>{[1,2,3].forEach(i=>$('s'+i).hidden=i!==n);scrollTo(0,0)};
+shows.forEach(([d,t],i)=>{
+  const l=document.createElement('label');
+  l.innerHTML=`<input type="checkbox" value="${i}"><span>${d} · ${t}</span>`;
+  $('list').append(l);
+});
+const picked=()=>[...document.querySelectorAll('#list input:checked')].map(c=>shows[c.value]);
+$('f').onsubmit=e=>{e.preventDefault();if($('nick').value.trim())go(2)};
+$('list').onchange=()=>$('next').disabled=!picked().length;
+$('next').onclick=()=>{
+  const p=picked();
+  $('who').textContent=$('nick').value.trim();
+  $('today').textContent=new Date().toLocaleDateString('ko-KR');
+  $('items').innerHTML=p.map(([d,t])=>`<div class="row"><span>${d}</span><span>${t}</span></div>`).join('');
+  $('total').textContent=p.length+'회';
+  go(3);
+};
+$('again').onclick=()=>go(2);
+</script>
+</body>
+</html>
