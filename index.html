@@ -81,6 +81,16 @@ h1.tag{display:inline-block;margin:0 0 36px;padding:7px 28px;border:1px solid #f
 #s6 .rank-row:last-child{border-bottom:0}
 #s6 .rank-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #s6 #statsBack{margin-top:8px;background:#222;color:#fff;border:1px solid #fff;font-weight:normal}
+
+/* mobile layout and crisp HTML button labels */
+#home{width:100vw;max-width:none;min-height:100svh;aspect-ratio:390/844;background-size:100% 100%;background-position:top center;background-color:#000;overflow:hidden}
+#home button{font-family:'GangwonEduAll','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-weight:normal;letter-spacing:-.03em;text-shadow:0 1px 2px #000;background:rgba(0,0,0,.82);color:#fff!important;border:1px solid #fff;opacity:1;-webkit-font-smoothing:antialiased}
+#home #start,#home #saved,#home #statsBtn{left:11.54%;width:76.92%;height:auto;min-height:48px;padding:10px 14px;font-size:clamp(17px,5.2vw,22px);line-height:1.2;border-radius:30px}
+#home #start{top:46.09%}
+#home #saved{top:56.64%}
+#home #statsBtn{top:67.2%;background:rgba(34,34,34,.92);font-weight:normal}
+#cancelRecord{background:#222;color:#fff!important;border:1px solid #777;font-weight:normal}
+@media (max-width:420px){main{max-width:none;width:100%;padding-left:20px;padding-right:20px}}
 </style>
 </head>
 <body>
@@ -156,6 +166,7 @@ h1.tag{display:inline-block;margin:0 0 36px;padding:7px 28px;border:1px solid #f
     <div class="bar"></div>
   </div>
   <button id="again">다시 고르기</button>
+  <button id="cancelRecord" type="button">제출 취소</button>
   <button id="toHome">처음으로</button>
 </section>
 </main>
@@ -188,7 +199,19 @@ const SUPABASE_URL='https://ihrkshpmmrqydbieahpo.supabase.co';
 const SUPABASE_KEY='sb_publishable_7PZS3bkxkjtC4MSvU2Xpiw_oJqW2zYf';
 const apiHeaders={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
 const submitRecord=async rec=>{
-  try{await fetch(SUPABASE_URL+'/rest/v1/year_end_records',{method:'POST',headers:{...apiHeaders,'Prefer':'return=minimal'},body:JSON.stringify({picks:rec.picks.map(i=>shows[i][1]),best_show:rec.best===undefined?null:shows[rec.best][1],song:rec.song||null,total_cost:rec.picks.reduce((sum,i)=>sum+(shows[i][2]||0),0)})})}catch(e){console.warn('통계 저장 실패',e)}
+  try{
+    const res=await fetch(SUPABASE_URL+'/rest/v1/year_end_records',{method:'POST',headers:{...apiHeaders,'Prefer':'return=representation'},body:JSON.stringify({picks:rec.picks.map(i=>shows[i][1]),best_show:rec.best===undefined?null:shows[rec.best][1],song:rec.song||null,total_cost:rec.picks.reduce((sum,i)=>sum+(shows[i][2]||0),0)})});
+    if(res.ok){const rows=await res.json();if(rows[0]?.id){rec.supabaseId=rows[0].id;try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(e){}}}
+  }catch(e){console.warn('통계 저장 실패',e)}
+};
+const cancelRecord=async rec=>{
+  if(!rec)return;
+  if(rec.supabaseId){
+    try{await fetch(SUPABASE_URL+'/rest/v1/year_end_records?id=eq.'+encodeURIComponent(rec.supabaseId),{method:'DELETE',headers:apiHeaders})}catch(e){console.warn('제출 취소 실패',e)}
+  }
+  try{localStorage.removeItem(KEY)}catch(e){}
+  $('cancelRecord').textContent='제출이 취소됐어요';
+  setTimeout(()=>{go(0);$('home').hidden=false;$('cancelRecord').textContent='제출 취소'},900);
 };
 const ranking=(target,rows,empty='아직 기록이 없어요')=>{
   $(target).innerHTML=rows.length?rows.slice(0,5).map((x,i)=>`<div class="rank-row"><span class="rank-name">${i+1}. ${x.name}</span><b>${x.count}표</b></div>`).join(''):`<p>${empty}</p>`;
@@ -280,6 +303,7 @@ $('saved').onclick=()=>{
 };
 $('again').onclick=()=>go(2);
 $('toHome').onclick=()=>{go(0);$('home').hidden=false};
+$('cancelRecord').onclick=()=>{if(confirm('내 기록 제출을 취소할까요?'))cancelRecord(load())};
 </script>
 </body>
 </html>
